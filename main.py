@@ -24,13 +24,22 @@ def entry_output_path():
 
 
 def validate_entry(entry):
-    """Check the entry satisfies the bounty gate: 1-140 chars, not blank."""
+    """Check the entry satisfies the bounty gate: 1-140 chars, not blank.
+
+    The entry is one line: word, em dash, definition. An internal
+    newline would split it into two lines and break the gate, so it
+    is refused here rather than at grading time.
+    """
     if not isinstance(entry, str):
         raise TypeError("entry must be a string")
     if not entry.strip():
         raise ValueError("entry must not be blank")
     if len(entry) > 140:
         raise ValueError("entry must be at most 140 characters")
+    if "\n" in entry or "\r" in entry:
+        raise ValueError("entry must be a single line")
+    if " \u2014 " not in entry:
+        raise ValueError("entry must hold word, em dash, definition")
     return entry
 
 
